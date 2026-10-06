@@ -11,6 +11,7 @@ class NewsCubit extends Cubit<NewsState> {
   Future<void> load({String? query}) async {
     final q = query ?? state.query;
     final id = ++_requestId;
+    print('load called: query="$q"');
 
     emit(state.copyWith(
       status: NewsStatus.loading,
@@ -36,8 +37,8 @@ class NewsCubit extends Cubit<NewsState> {
       emit(state.copyWith(status: NewsStatus.failure, error: e.message));
     }
   }
-
-  Future<void> loadMore() async {
+    Future<void> loadMore() async {
+      print('loadMore: hasMore=${state.hasMore} loadingMore=${state.loadingMore} status=${state.status} page=${state.page}');
     if (!state.hasMore ||
         state.loadingMore ||
         state.status != NewsStatus.success) {

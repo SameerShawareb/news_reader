@@ -38,16 +38,17 @@ class NewsRepository {
     final key = query.trim();
     try {
       final result = await _api.fetch(query: key, page: page);
+      print('query="$key" page=$page total=${result.total} raw=${result.rawCount}');
       if (page == 1) {
         await _cache.replace(key, result.articles);
       } else {
         await _cache.append(key, result.articles);
       }
-      final reachable =
-      result.total < Config.maxResults ? result.total : Config.maxResults;
+      final hasMore = result.rawCount == Config.pageSize &&
+          page * Config.pageSize < Config.maxResults;
       return NewsResult(
         articles: result.articles,
-        hasMore: page * Config.pageSize < reachable,
+        hasMore: hasMore,
         fromCache: false,
       );
     } on DioException catch (e) {
